@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{$name}{if $title != ''} - {$title}{/if}</title>
 <link rel="stylesheet" href="{$host}zb_users/theme/{$theme}/style/terminal.css?{$themeinfo['modified']}" />
-<link rel="stylesheet" href="{$host}zb_users/theme/{$theme}/style/zbp.css?{$themeinfo['modified']}" />
+<link rel="stylesheet" href="{$host}zb_users/theme/{$theme}/assets/css/zbp.css?{$themeinfo['modified']}" />
 {if $GLOBALS['terminal']['pixel_style'] == '1'}
-<link rel="stylesheet" id="terminal-pixel-font" href="{$host}zb_users/theme/{$theme}/style/pixel.css?{$themeinfo['modified']}" />
+<link rel="stylesheet" id="terminal-pixel-font" href="{$host}zb_users/theme/{$theme}/assets/css/pixel.css?{$themeinfo['modified']}" />
 {/if}
 {if $GLOBALS['terminal']['inline_css'] != ''}
 <style id="terminal-inline-css">{$GLOBALS['terminal']['inline_css']}</style>

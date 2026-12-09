@@ -367,7 +367,7 @@ function terminal_build_view()
         'defaultAppearance' => $data['default_appearance'],
         'preferTTL' => (int) $data['prefer_ttl'],
         'pixelStyle' => (string) $data['pixel_style'] === '1',
-        'pixelCssHref' => $themeUrl . 'style/pixel.css',
+        'pixelCssHref' => $themeUrl . 'assets/css/pixel.css',
         'customCss' => $data['custom_css'],
         'messages' => array(
             'currentColorScheme' => '当前配色',

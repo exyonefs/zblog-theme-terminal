@@ -60,9 +60,11 @@ terminal/
 │   ├── prefs.js        访客偏好（外观/配色/像素风格）本地保存
 │   └── pjax.js         可选的局部刷新
 ├── style/
-│   ├── terminal.css    主题基础样式
-│   ├── zbp.css         Z-BlogPHP 元素适配样式
-│   ├── pixel.css       像素风格
+│   └── terminal.css    主题基础样式（style/ 仅保留此文件，其余样式与字体移至 assets/）
+├── assets/
+│   ├── css/
+│   │   ├── zbp.css     Z-BlogPHP 元素适配样式
+│   │   └── pixel.css   像素风格
 │   └── fonts/          内置字体文件
 └── template/           模板文件
 ```
