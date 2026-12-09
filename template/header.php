@@ -13,6 +13,9 @@
 {if $GLOBALS['terminal']['inline_css'] != ''}
 <style id="terminal-inline-css">{$GLOBALS['terminal']['inline_css']}</style>
 {/if}
+<script src="{$host}zb_system/script/jquery-latest.min.js"></script>
+<script src="{$host}zb_system/script/zblogphp.js"></script>
+<script src="{$host}zb_system/script/c_html_js_add.php"></script>
 <script>window.TerminalThemeConfig = {$GLOBALS['terminal']['js_config']};</script>
 <script src="{$host}zb_users/theme/{$theme}/script/prefs.js?{$themeinfo['modified']}"></script>
 <script defer src="{$host}zb_users/theme/{$theme}/script/terminal.js?{$themeinfo['modified']}"></script>
