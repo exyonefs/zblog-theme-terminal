@@ -226,7 +226,7 @@ function terminal_site_name()
 }
 
 /**
- * 社交链接解析：每行“名称|链接”，支持 http(s)、mailto、tel。
+ * 社交链接解析：每行“名称|链接|图标”，图标可省略，支持 http(s)、mailto、tel。
  */
 function terminal_parse_social($text)
 {
@@ -239,13 +239,14 @@ function terminal_parse_social($text)
             continue;
         }
 
-        $parts = explode('|', $line);
+        $parts = explode('|', $line, 3);
         if (count($parts) < 2) {
             continue;
         }
 
         $name = trim($parts[0]);
         $url = trim($parts[1]);
+        $icon = isset($parts[2]) ? trim($parts[2]) : '';
 
         if ($name === '' || $url === '') {
             continue;
@@ -258,7 +259,7 @@ function terminal_parse_social($text)
         $items[] = array(
             'name' => htmlspecialchars($name, ENT_QUOTES),
             'url' => htmlspecialchars($url, ENT_QUOTES),
-            'icon' => terminal_social_icon($name, $url)
+            'icon' => terminal_social_icon($name, $url, $icon)
         );
     }
 
@@ -266,21 +267,203 @@ function terminal_parse_social($text)
 }
 
 /**
- * 内置线性图标（不依赖第三方图标库）。
+ * 社交图标名与 assets/icons 下文件的对应关系。
+ * 键为可输入的名称或别名（小写），值为文件名（不含扩展名）。
  */
-function terminal_social_icon($name, $url)
+function terminal_social_icon_files()
 {
-    $key = strtolower($name . ' ' . $url);
+    return array(
+        'github' => 'github', 'git' => 'github',
+        'facebook' => 'facebook', 'fb' => 'facebook',
+        'instagram' => 'instagram', 'ins' => 'instagram', 'ig' => 'instagram',
+        'qq' => 'tencentqq', 'tencentqq' => 'tencentqq', '腾讯qq' => 'tencentqq',
+        'weibo' => 'sinaweibo', 'sinaweibo' => 'sinaweibo', '微博' => 'sinaweibo',
+        'bluesky' => 'bluesky', 'bsky' => 'bluesky', '蓝sky' => 'bluesky',
+        'x' => 'x', 'twitter' => 'x', '推特' => 'x',
+        'telegram' => 'telegram', 'tg' => 'telegram', '电报' => 'telegram',
+        'wechat' => 'wechat', 'weixin' => 'wechat', '微信' => 'wechat', '公众号' => 'wechat',
+        'bilibili' => 'bilibili', '哔哩哔哩' => 'bilibili', 'b站' => 'bilibili',
+        'zhihu' => 'zhihu', '知乎' => 'zhihu',
+        'youtube' => 'youtube', 'yt' => 'youtube', '油管' => 'youtube',
+        'discord' => 'discord',
+        'linkedin' => 'linkedin', '领英' => 'linkedin',
+        'reddit' => 'reddit',
+        'mastodon' => 'mastodon', '长毛象' => 'mastodon',
+        'tiktok' => 'tiktok', 'douyin' => 'tiktok', '抖音' => 'tiktok',
+        'xiaohongshu' => 'xiaohongshu', 'xhs' => 'xiaohongshu', '小红书' => 'xiaohongshu', 'rednote' => 'xiaohongshu',
+        'threads' => 'threads',
+        'pixiv' => 'pixiv',
+        'gmail' => 'gmail', 'google' => 'gmail',
+        'mail' => 'mail', 'email' => 'mail', '邮箱' => 'mail', '邮件' => 'mail',
+        'rss' => 'rss', 'feed' => 'rss', '订阅' => 'rss',
+        'link' => 'link', '链接' => 'link', '网站' => 'link', '博客' => 'link'
+    );
+}
 
-    if (strpos($key, 'mailto:') !== false || strpos($key, '邮箱') !== false || strpos($key, 'mail') !== false) {
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>';
+/**
+ * 社交图标：支持自定义图标地址、图标名与按名称/链接自动识别。
+ *
+ * 图标字段可为图片地址（http(s)://、// 或 / 开头），
+ * 也可为内置图标名（见 terminal_social_icon_files()），
+ * 留空则按名称与链接自动识别，无法识别时使用 link。
+ */
+function terminal_social_icon($name, $url, $custom = '')
+{
+    $custom = trim((string) $custom);
+
+    if ($custom !== '') {
+        if (preg_match('#^(?:https?:)?//#i', $custom) || substr($custom, 0, 1) === '/') {
+            return '<img src="' . htmlspecialchars($custom, ENT_QUOTES) . '" alt="" style="width:1.2em;height:1.2em;object-fit:contain" />';
+        }
+
+        $file = terminal_social_icon_match($custom);
+        if ($file !== '') {
+            return terminal_social_svg($file);
+        }
     }
 
-    if (strpos($key, 'rss') !== false || strpos($key, 'feed') !== false || strpos($key, '订阅') !== false) {
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
+    $file = terminal_social_icon_match($name);
+    if ($file === '') {
+        $file = terminal_social_icon_url($url);
     }
 
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+    return terminal_social_svg($file === '' ? 'link' : $file);
+}
+
+/**
+ * 按名称匹配图标文件，支持完整名称与包含别名（如「我的微博」）。
+ */
+function terminal_social_icon_match($text)
+{
+    $text = strtolower(trim((string) $text));
+
+    if ($text === '') {
+        return '';
+    }
+
+    $files = terminal_social_icon_files();
+
+    if (isset($files[$text])) {
+        return $files[$text];
+    }
+
+    foreach ($files as $alias => $file) {
+        // 单字符别名（如 x）只在完整匹配时生效。
+        if (strlen($alias) < 2) {
+            continue;
+        }
+
+        if (strpos($text, $alias) !== false) {
+            return $file;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * 按链接域名识别图标文件。
+ */
+function terminal_social_icon_url($url)
+{
+    $url = strtolower(trim((string) $url));
+
+    if ($url === '') {
+        return '';
+    }
+
+    if (strpos($url, 'mailto:') === 0) {
+        return 'mail';
+    }
+
+    if (strpos($url, 'rss') !== false || strpos($url, 'feed') !== false) {
+        return 'rss';
+    }
+
+    $domains = array(
+        'mail.google.com' => 'gmail',
+        'weixin.qq.com' => 'wechat',
+        'github.com' => 'github',
+        'facebook.com' => 'facebook',
+        'fb.com' => 'facebook',
+        'instagram.com' => 'instagram',
+        'qq.com' => 'tencentqq',
+        'weibo.com' => 'sinaweibo',
+        'weibo.cn' => 'sinaweibo',
+        'bsky.app' => 'bluesky',
+        'x.com' => 'x',
+        'twitter.com' => 'x',
+        't.me' => 'telegram',
+        'telegram.org' => 'telegram',
+        'bilibili.com' => 'bilibili',
+        'b23.tv' => 'bilibili',
+        'zhihu.com' => 'zhihu',
+        'youtube.com' => 'youtube',
+        'youtu.be' => 'youtube',
+        'discord.gg' => 'discord',
+        'discord.com' => 'discord',
+        'linkedin.com' => 'linkedin',
+        'reddit.com' => 'reddit',
+        'mastodon' => 'mastodon',
+        'tiktok.com' => 'tiktok',
+        'douyin.com' => 'tiktok',
+        'xiaohongshu.com' => 'xiaohongshu',
+        'xhslink.com' => 'xiaohongshu',
+        'threads.net' => 'threads',
+        'pixiv.net' => 'pixiv',
+        'gmail.com' => 'gmail'
+    );
+
+    foreach ($domains as $domain => $file) {
+        if (strpos($url, $domain) !== false) {
+            return $file;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * 读取 assets/icons 下的 SVG 并内联输出，使图标继承文字颜色。
+ * 文件名只允许字母、数字、下划线与连字符，避免路径穿越。
+ */
+function terminal_social_svg($file)
+{
+    static $cache = array();
+
+    $file = strtolower(preg_replace('/[^a-z0-9_-]/i', '', (string) $file));
+
+    if ($file === '') {
+        $file = 'link';
+    }
+
+    if (isset($cache[$file])) {
+        return $cache[$file];
+    }
+
+    $svg = '';
+
+    foreach (array($file, 'link') as $name) {
+        $path = __DIR__ . '/assets/icons/' . $name . '.svg';
+
+        if (!is_readable($path)) {
+            continue;
+        }
+
+        $svg = trim((string) file_get_contents($path));
+        $svg = preg_replace('/<\?xml.*?\?>/s', '', $svg);
+        $svg = preg_replace('#<title>.*?</title>#s', '', $svg);
+        $svg = preg_replace('/\srole="img"/', '', $svg);
+        $svg = trim((string) $svg);
+
+        if ($svg !== '') {
+            break;
+        }
+    }
+
+    $cache[$file] = $svg;
+
+    return $svg;
 }
 
 /**
@@ -318,6 +501,7 @@ function terminal_build_view()
     $data['show_widgets'] = $data['show_widgets'] === '1';
     $data['pjax'] = $data['pjax_enable'] === '1';
     $data['social'] = terminal_parse_social($data['social_links']);
+    $data['rss_icon'] = terminal_social_svg('rss');
 
     $css = array();
 

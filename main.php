@@ -123,6 +123,36 @@ $pinPositions = array(
 );
 
 /**
+ * 支持的社交平台与可填写的图标名（仅供设置页说明使用）。
+ */
+$socialIconDocs = array(
+    'GitHub' => 'github、git',
+    'Facebook' => 'facebook、fb',
+    'Instagram' => 'instagram、ins、ig',
+    'X（原 Twitter）' => 'x、twitter',
+    'Telegram' => 'telegram、tg',
+    'Discord' => 'discord',
+    'LinkedIn' => 'linkedin、领英',
+    'Reddit' => 'reddit',
+    'Mastodon' => 'mastodon、长毛象',
+    'Threads' => 'threads',
+    'YouTube' => 'youtube、yt',
+    'Bluesky' => 'bluesky、bsky',
+    'Pixiv' => 'pixiv',
+    'Gmail' => 'gmail、google',
+    '微博' => 'weibo、sinaweibo、微博',
+    '腾讯 QQ' => 'qq、tencentqq',
+    '微信' => 'wechat、weixin、微信、公众号',
+    '哔哩哔哩' => 'bilibili、b站',
+    '知乎' => 'zhihu、知乎',
+    '小红书' => 'xiaohongshu、xhs、小红书',
+    'TikTok（含抖音）' => 'tiktok、douyin、抖音',
+    '邮箱' => 'mail、email、邮箱',
+    'RSS 订阅' => 'rss、feed、订阅',
+    '其他网站' => 'link、链接、网站、博客'
+);
+
+/**
  * 输出下拉框选项。
  */
 function terminal_admin_options($options, $current)
@@ -294,9 +324,30 @@ function terminal_admin_text($name, $value, $placeholder, $width)
         <tr>
           <td>社交链接</td>
           <td>
-            <textarea name="social_links" rows="5" style="width:95%;" placeholder="GitHub|https://github.com/yourname&#10;邮箱|mailto:you@example.com&#10;RSS|https://example.com/feed.php"><?php echo htmlspecialchars((string) $v['social_links'], ENT_QUOTES); ?></textarea>
+            <textarea name="social_links" rows="5" style="width:95%;" placeholder="GitHub|https://github.com/yourname|github&#10;微博|https://weibo.com/yourname&#10;邮箱|mailto:you@example.com&#10;自定义|https://example.com|https://example.com/icon.svg"><?php echo htmlspecialchars((string) $v['social_links'], ENT_QUOTES); ?></textarea>
           </td>
-          <td>每行一条，格式为「名称|链接」。支持 http(s)、mailto、tel；名称为空或链接不合法时忽略该行。</td>
+          <td>每行一条，格式为「名称|链接」或「名称|链接|图标」。图标可填下方支持的图标名，也可填图片地址（http(s)://、// 或 / 开头），留空时按名称或链接自动识别；链接支持 http(s)、mailto、tel，名称为空或链接不合法时忽略该行。</td>
+        </tr>
+
+        <tr>
+          <td colspan="3">
+            <details>
+              <summary style="cursor:pointer;">支持的社交平台与图标名（点击展开）</summary>
+              <table width="100%" class="tableBorder" style="margin-top:8px;">
+                <tr>
+                  <th width="30%">平台</th>
+                  <th>可填写的名称（不区分大小写）</th>
+                </tr>
+                <?php foreach ($socialIconDocs as $platform => $aliases) { ?>
+                <tr>
+                  <td><?php echo htmlspecialchars($platform, ENT_QUOTES); ?></td>
+                  <td><?php echo htmlspecialchars($aliases, ENT_QUOTES); ?></td>
+                </tr>
+                <?php } ?>
+              </table>
+              <p style="margin:8px 0 0;">图标名填在「名称|链接|图标」的第三段，也可以直接填写图片地址。留空时按名称或链接自动识别，无法识别时显示 link 图标。</p>
+            </details>
+          </td>
         </tr>
 
         <tr>

@@ -65,7 +65,8 @@ terminal/
 │   ├── css/
 │   │   ├── zbp.css     Z-BlogPHP 元素适配样式
 │   │   └── pixel.css   像素风格
-│   └── fonts/          内置字体文件
+│   ├── fonts/          内置字体文件
+│   └── icons/          社交图标（SVG，内联继承文字颜色）
 └── template/           模板文件
 ```
 
