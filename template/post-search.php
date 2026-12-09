@@ -1,5 +1,5 @@
 {* Template Name:搜索结果条目 *}
-<article class="post on-list">
+<article class="post on-list{if $article.TerminalCover != ''} on-list--with-cover{/if}">
   <div class="post-list-main">
     <header>
       <h2 class="post-title">
@@ -17,11 +17,18 @@
         {/if}
       </div>
     </header>
+    {if $article.TerminalExcerpt != ''}
     <div class="post-excerpt">
-      <span>{$article.Intro}</span>
+      <span>{$article.TerminalExcerpt}</span>
     </div>
+    {/if}
     <div>
       <a data-pjax class="read-more button inline" href="{$article.Url}">READ MORE &gt;</a>
     </div>
   </div>
+  {if $article.TerminalCover != ''}
+  <a data-pjax class="post-list-cover" href="{$article.Url}" aria-label="{$article.TerminalCoverAlt}">
+    <img src="{$article.TerminalCover}" alt="{$article.TerminalCoverAlt}" loading="lazy" />
+  </a>
+  {/if}
 </article>

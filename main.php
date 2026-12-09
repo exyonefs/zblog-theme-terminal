@@ -15,6 +15,11 @@ if (!$zbp->CheckRights($action)) {
     die();
 }
 
+if (!$zbp->CheckPlugin('terminal')) {
+    $zbp->ShowError(48);
+    die();
+}
+
 if (function_exists('InstallPlugin_terminal')) {
     InstallPlugin_terminal();
 }
@@ -74,7 +79,7 @@ $config = $zbp->Config('terminal');
 $v = array();
 
 foreach ($defaults as $key => $value) {
-    $current = $config->$key;
+    $current = isset($config->$key) ? $config->$key : null;
     $v[$key] = $current === null ? $value : $current;
 }
 
@@ -366,6 +371,10 @@ function terminal_admin_text($name, $value, $placeholder, $width)
       <tr>
         <td>页面</td>
         <td>首页 / 列表、文章、独立页面、搜索、404、评论、分页、导航均已提供模板；分类、标签、日期归档复用列表模板。</td>
+      </tr>
+      <tr>
+        <td>配图</td>
+        <td>自动抓取文章正文中的第一张图片作为列表配图，无需填写额外字段；正文没有图片时不显示配图。</td>
       </tr>
       <tr>
         <td>未迁移</td>

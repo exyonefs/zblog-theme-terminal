@@ -13,7 +13,17 @@
         {template:header-bar}
       </header>
       <main class="content">
-        {if $type == 'index' && $page == '1'}
+        {php}
+        $terminalListTitle = isset($title) ? (string) $title : '';
+        if ($terminalListTitle !== '') {
+            // 去掉核心拼接的「第 N 页 / Page N」，页码交给底部分页条表达。
+            $terminalListTitle = preg_replace('/\s*(?:第\s*\d+\s*[页頁]|Page\s*\d+)\s*$/iu', '', $terminalListTitle);
+            $terminalListTitle = trim($terminalListTitle);
+            $terminalListTitle = $terminalListTitle === '' ? '' : htmlspecialchars($terminalListTitle, ENT_QUOTES, 'UTF-8');
+        }
+        {/php}
+        {if $type == 'index'}
+        {if $page == '1'}
         {if $GLOBALS['terminal']['notice_title'] != ''}
         <section class="index-content framed">
           <h1 class="typed-text">{$GLOBALS['terminal']['notice_title']}</h1>
@@ -25,17 +35,20 @@
           {template:sns}
         </section>
         {/if}
+        {/if}
         {else}
+        {if $terminalListTitle != ''}
         <article class="post">
           <header>
-            <h1 class="post-title">{$title}</h1>
+            <h1 class="post-title">{$terminalListTitle}</h1>
           </header>
         </article>
+        {/if}
         {/if}
 
         <section class="posts">
           {foreach $articles as $article}
-          {if $article.TopType}
+          {if $article.IsTop}
           {template:post-istop}
           {else}
           {template:post-multi}
@@ -44,7 +57,7 @@
         </section>
 
         {if count($articles) == 0}
-        <p class="terminal-empty">没有找到内容。</p>
+        <p class="terminal-empty">{$GLOBALS['terminal']['i18n']['no_result']}</p>
         {/if}
 
         <div class="pagebar">{template:pagebar}</div>

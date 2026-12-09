@@ -5,7 +5,7 @@
 <url>https://github.com/Erzbir/halo-theme-terminal</url>
 <note>Terminal 风格的 Z-BlogPHP 主题</note>
 <description>由 Halo 主题 Terminal-EZ 迁移而来的 Z-BlogPHP 主题：等宽字体、复古命令行视觉、浅色/深色/多配色、像素风格、文章目录与响应式布局。</description>
-<path></path>
+<path>main.php</path>
 <include>include.php</include>
 <level>1</level>
 <author>

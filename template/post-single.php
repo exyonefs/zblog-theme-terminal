@@ -6,7 +6,7 @@
       <time class="post-time">{$article.Time()}</time>
       <span class="post-author">{$article.Author.StaticName}</span>
       <span class="post-category"><a data-pjax href="{$article.Category.Url}">{$article.Category.Name}</a></span>
-      <span class="post-views">{$lang['default']['view']}: {$article.ViewNums}</span>
+      <span class="post-views">{$GLOBALS['terminal']['i18n']['view']}: {$article.ViewNums}</span>
       {if $GLOBALS['terminal']['post_show_tags'] && count($article.Tags) > 0}
       <span class="post-tags">
         {foreach $article.Tags as $tag}

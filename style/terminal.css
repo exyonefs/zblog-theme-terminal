@@ -1240,6 +1240,10 @@ a.read-more:active {
 }
 
 .post-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-size: calc(var(--size-theme-font) * 0.98);
   margin-top: calc(var(--size-theme-font) * 1.25);
   margin-bottom: calc(var(--size-theme-font) * 1.25);
@@ -1279,6 +1283,37 @@ a.read-more:active {
 .post-list-main {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* 列表文章配图：取正文第一张图片，展示在标题右侧 */
+.post-list-cover {
+  flex: 0 0 auto;
+  width: calc(var(--size-theme-font) * 12);
+  align-self: stretch;
+  display: block;
+  text-decoration: none;
+}
+
+.post-list-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: calc(var(--size-theme-font) * 10);
+  object-fit: cover;
+  border: calc(var(--size-theme-font) * 0.0625) var(--style-theme-border) var(--color-theme-border-emphasis);
+  padding: calc(var(--size-theme-font) * 0.2);
+  background: var(--color-theme-background);
+  box-sizing: border-box;
+}
+
+@media (max-width: 684px) {
+  .post-list-cover {
+    width: 100%;
+  }
+
+  .post-list-cover img {
+    max-height: calc(var(--size-theme-font) * 16);
+  }
 }
 
 .hanchor {
@@ -1431,7 +1466,8 @@ h6:hover .hanchor {
    ========================================================================== */
 .toc {
   position: fixed;
-  top: 20vh;
+  /* 目录固定在视口偏上方，避免随正文下移后需要抬头寻找 */
+  top: 10vh;
   z-index: 1000;
   display: none;
   padding-top: calc(var(--size-theme-font) * 2.5);

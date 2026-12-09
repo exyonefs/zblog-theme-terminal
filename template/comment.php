@@ -5,7 +5,7 @@
     <span class="commentname"><a href="{$comment.Author.HomePage}" rel="nofollow noopener" target="_blank">{$comment.Author.StaticName}</a></span>
     <small>
       <span>{$comment.Time()}</span>
-      <span class="revertcomment"><a href="#comment" onclick="zbp.comment.reply('{$comment.ID}')">{$lang['default']['reply']}</a></span>
+      <span class="revertcomment"><a href="#comment" onclick="zbp.comment.reply('{$comment.ID}')">{$GLOBALS['terminal']['i18n']['reply']}</a></span>
     </small>
   </li>
   <li class="msgarticle">{$comment.Content}

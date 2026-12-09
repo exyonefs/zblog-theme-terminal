@@ -70,7 +70,7 @@ function InstallPlugin_terminal()
             continue;
         }
 
-        if ($config->$key === null) {
+        if (!isset($config->$key)) {
             $config->$key = $value;
             $changed = true;
         }
@@ -89,12 +89,73 @@ function InstallPlugin_terminal()
 function ActivePlugin_terminal()
 {
     InstallPlugin_terminal();
+    terminal_load_language();
 
     $view = terminal_build_view();
     $GLOBALS['terminal'] = $view;
     $GLOBALS['socials'] = $view['social'];
 
     Add_Filter_Plugin('Filter_Plugin_ViewSearch_Begin', 'terminal_ViewSearch_Begin');
+    Add_Filter_Plugin('Filter_Plugin_ViewList_Template', 'terminal_prepare_articles');
+    Add_Filter_Plugin('Filter_Plugin_ViewSearch_Template', 'terminal_prepare_articles');
+    Add_Filter_Plugin('Filter_Plugin_Admin_ThemeMng_SubMenu', 'terminal_admin_submenu');
+}
+
+/**
+ * 在「主题管理」子菜单中添加入口，便于进入可视化设置页。
+ */
+function terminal_admin_submenu()
+{
+    global $zbp;
+
+    $url = $zbp->host . 'zb_users/theme/' . terminal_theme_name() . '/main.php';
+
+    echo '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '"><span class="m-left">Terminal 主题设置</span></a>';
+}
+
+/**
+ * 主题语言包：zb_users/theme/<id>/language/<语言>.php，由核心按当前语言挑选。
+ */
+function terminal_load_language()
+{
+    global $zbp;
+
+    $themeId = terminal_theme_name();
+    $languageDir = $zbp->usersdir . 'theme/' . $themeId . '/language/';
+
+    if (!is_dir($languageDir) || !method_exists($zbp, 'LoadLanguage')) {
+        return;
+    }
+
+    try {
+        $zbp->LoadLanguage('theme', $themeId);
+    } catch (Exception $e) {
+        // 语言文件缺失时退回默认文案，不影响页面输出。
+    }
+}
+
+/**
+ * 主题文案默认值（简体中文），作为语言包缺失时的兜底。
+ */
+function terminal_default_lang()
+{
+    return array(
+        'theme_name' => 'Terminal-EZ',
+        'view' => '浏览',
+        'comment_list' => '评论列表',
+        'comment_post_on' => '发布于',
+        'reply' => '回复',
+        'add_reply' => '发表评论',
+        'cancel_reply' => '取消回复',
+        'reply_notice' => '欢迎参与讨论，请在此发表你的看法。',
+        'prev_page' => '上一页',
+        'next_page' => '下一页',
+        'first_page' => '首页',
+        'last_page' => '尾页',
+        'pagination' => '分页',
+        'no_result' => '没有找到内容。',
+        'no_search_result' => '没有找到匹配的内容。'
+    );
 }
 
 /**
@@ -233,7 +294,7 @@ function terminal_build_view()
     $data = array();
 
     foreach (terminal_default_config() as $key => $default) {
-        $value = $config->$key;
+        $value = isset($config->$key) ? $config->$key : null;
         $data[$key] = $value === null ? $default : $value;
     }
 
@@ -331,5 +392,141 @@ function terminal_build_view()
         );
     }
 
+    // 主题文案：默认中文兜底 + 语言包覆盖。
+    $themeId = terminal_theme_name();
+    $i18n = terminal_default_lang();
+    if (isset($zbp->lang[$themeId]) && is_array($zbp->lang[$themeId])) {
+        $i18n = array_merge($i18n, $zbp->lang[$themeId]);
+    }
+    foreach ($i18n as $i18nKey => $i18nValue) {
+        $i18n[$i18nKey] = htmlspecialchars((string) $i18nValue, ENT_QUOTES);
+    }
+    $data['i18n'] = $i18n;
+
     return $data;
+}
+
+/**
+ * 列表/搜索结果渲染前：补全封面与纯文本摘要。
+ */
+function terminal_prepare_articles($template)
+{
+    if (!is_object($template) || !method_exists($template, 'GetTags')) {
+        return;
+    }
+
+    $articles = $template->GetTags('articles');
+
+    if (!is_array($articles)) {
+        return;
+    }
+
+    foreach ($articles as $article) {
+        if (!is_object($article)) {
+            continue;
+        }
+
+        if (!isset($article->TerminalCover)) {
+            $cover = terminal_extract_cover($article->Content);
+            $article->TerminalCover = $cover === '' ? '' : htmlspecialchars($cover, ENT_QUOTES);
+        }
+
+        if (!isset($article->TerminalCoverAlt)) {
+            $article->TerminalCoverAlt = htmlspecialchars(strip_tags((string) $article->Title), ENT_QUOTES, 'UTF-8');
+        }
+
+        if (!isset($article->TerminalExcerpt)) {
+            $article->TerminalExcerpt = terminal_make_excerpt($article);
+        }
+    }
+}
+
+/**
+ * 取正文中第一张图片作为封面，兼容常见懒加载属性。
+ */
+function terminal_extract_cover($content)
+{
+    $content = (string) $content;
+
+    if ($content === '' || stripos($content, '<img') === false) {
+        return '';
+    }
+
+    if (!preg_match_all('/<img\b[^>]*>/i', $content, $matches)) {
+        return '';
+    }
+
+    foreach ($matches[0] as $tag) {
+        foreach (array('data-src', 'data-original', 'src') as $attribute) {
+            if (!preg_match('/\b' . $attribute . '\s*=\s*(["\'])(.*?)\1/is', $tag, $m)) {
+                continue;
+            }
+
+            $src = trim($m[2]);
+            if ($src === '' || stripos($src, 'data:') === 0) {
+                continue;
+            }
+
+            return terminal_absolute_url($src);
+        }
+    }
+
+    return '';
+}
+
+/**
+ * 相对地址补全为站点地址。
+ */
+function terminal_absolute_url($url)
+{
+    global $zbp;
+
+    $url = trim((string) $url);
+
+    if ($url === '') {
+        return '';
+    }
+
+    if (preg_match('#^(https?:)?//#i', $url) || strpos($url, '/') === 0) {
+        return $url;
+    }
+
+    return rtrim($zbp->host, '/') . '/' . ltrim($url, '/');
+}
+
+/**
+ * 生成截断后的纯文本摘要。
+ */
+function terminal_make_excerpt($article)
+{
+    $source = (string) $article->Intro;
+
+    if (trim($source) === '') {
+        $source = (string) $article->Content;
+    }
+
+    $source = preg_replace('/<!--.*?-->/s', ' ', $source);
+    $source = preg_replace('/<[^>]+>/', ' ', $source);
+    $text = html_entity_decode($source, ENT_QUOTES, 'UTF-8');
+    $text = preg_replace('/\s+/', ' ', $text);
+    $text = trim($text);
+
+    if ($text === '') {
+        return '';
+    }
+
+    $limit = 140;
+
+    if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+        if (mb_strlen($text, 'UTF-8') > $limit) {
+            $text = mb_substr($text, 0, $limit, 'UTF-8') . '…';
+        }
+    } elseif (function_exists('SubStrUTF8')) {
+        $short = SubStrUTF8($text, $limit);
+        if ($short !== $text) {
+            $text = $short . '…';
+        }
+    }
+
+    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }

@@ -26,7 +26,7 @@
         </section>
 
         {if count($articles) == 0}
-        <p class="terminal-empty">没有找到匹配的内容。</p>
+        <p class="terminal-empty">{$GLOBALS['terminal']['i18n']['no_search_result']}</p>
         {/if}
 
         <div class="pagebar">{template:pagebar}</div>

@@ -73,46 +73,98 @@
 }
 
 /* ==========================================================================
-   3. 分页（{template:pagebar} 输出，类名未知，做兼容处理）
+   3. 分页（主题 template/pagebar.php 输出，居中 + 省略号）
    ========================================================================== */
 .pagebar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--size-theme-font) * 0.5);
+  justify-content: center;
   margin-top: calc(var(--size-theme-font) * 1.5);
   font-size: calc(var(--size-theme-font) * 0.95);
 }
 
+.terminal-pagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--size-theme-font) * 0.5);
+}
+
+.terminal-pagebar .page,
 .pagebar > a,
-.pagebar > span,
-.pagebar .page-numbers a,
-.pagebar .page-numbers span {
+.pagebar > span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: calc(var(--size-theme-font) * 2);
-  padding: calc(var(--size-theme-font) * 0.25) calc(var(--size-theme-font) * 0.5);
+  height: calc(var(--size-theme-font) * 2.2);
+  padding: 0 calc(var(--size-theme-font) * 0.5);
   border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
   color: var(--color-theme-text);
   text-decoration: none;
-  line-height: 1.4;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
-.pagebar > a:hover,
-.pagebar .page-numbers a:hover {
+.terminal-pagebar a.page:hover,
+.pagebar > a:hover {
   color: var(--color-theme-text-inverse);
   background: var(--color-theme-accent);
   border-color: var(--color-theme-accent);
 }
 
+.terminal-pagebar .now-page,
 .pagebar .now-page,
-.pagebar .current,
-.pagebar span.now-page,
-.pagebar .page-numbers .current {
+.pagebar .current {
   color: var(--color-theme-text-inverse);
   background: var(--color-theme-accent);
   border-color: var(--color-theme-accent);
+}
+
+/* 首页的「上一页」与末页的「下一页」保留占位，置灰显示以保证对称 */
+.terminal-pagebar .page.disabled,
+.terminal-pagebar .page[aria-disabled="true"] {
+  color: var(--color-theme-text-muted);
+  border-color: var(--color-theme-border-muted);
+  opacity: 0.45;
+  cursor: default;
+  user-select: none;
+}
+
+.terminal-pagebar .page.disabled:hover,
+.terminal-pagebar .page[aria-disabled="true"]:hover {
+  color: var(--color-theme-text-muted);
+  background: transparent;
+  border-color: var(--color-theme-border-muted);
+}
+
+/* 首/尾跳转按钮：U+21E4 / U+21E5（箭头撞竖线），字重偏轻，略微放大以匹配数字按钮 */
+.terminal-pagebar .page.edge {
+  font-size: calc(var(--size-theme-font) * 1.05);
+}
+
+.terminal-pagebar .page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--size-theme-font) * 1.5);
+  height: calc(var(--size-theme-font) * 2.2);
+  border: none;
+  color: var(--color-theme-text-muted);
+  letter-spacing: 0.1em;
+  user-select: none;
+}
+
+@media (max-width: 480px) {
+
+  .terminal-pagebar .page,
+  .terminal-pagebar .page-ellipsis,
+  .pagebar > a,
+  .pagebar > span {
+    min-width: calc(var(--size-theme-font) * 1.6);
+    height: calc(var(--size-theme-font) * 2);
+    padding: 0 calc(var(--size-theme-font) * 0.35);
+  }
 }
 
 /* ==========================================================================
@@ -138,6 +190,11 @@
   content: "";
   flex: 1;
   border-bottom: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+}
+
+.comment-count {
+  color: var(--color-theme-text-muted);
+  font-size: calc(var(--size-theme-font) * 0.85);
 }
 
 .msg {
@@ -247,7 +304,17 @@
 }
 
 #divCommentPost form p {
-  margin: calc(var(--size-theme-font) * 0.5) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--size-theme-font) * 0.4);
+  margin: calc(var(--size-theme-font) * 0.75) 0;
+}
+
+/* 标签统一置于输入框上方（验证码模板的标记同样是 input + label） */
+#divCommentPost form p > label {
+  flex: 0 0 100%;
+  order: -1;
 }
 
 #divCommentPost label {
@@ -259,6 +326,18 @@
 #divCommentPost textarea.text {
   width: 100%;
   max-width: 100%;
+}
+
+/* 验证码：输入框与图片同行，标签独占一行居于上方 */
+#divCommentPost #inpVerify {
+  width: auto;
+  flex: 1 1 12em;
+}
+
+#divCommentPost form p > img {
+  height: auto;
+  max-height: calc(var(--size-theme-font) * 2.4);
+  cursor: pointer;
 }
 
 #divCommentPost textarea.text {

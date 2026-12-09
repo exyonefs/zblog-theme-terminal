@@ -19,7 +19,7 @@
 {if $GLOBALS['terminal']['pjax']}
 <script defer src="{$host}zb_users/theme/{$theme}/script/pjax.js?{$themeinfo['modified']}"></script>
 {/if}
-{if $type=='index'&&$page=='1'&&$option['ZC_XMLRPC_ENABLE']}
+{if $type == 'index' && $page == '1'}
 <link rel="alternate" type="application/rss+xml" href="{$feedurl}" title="{$name}" />
 {/if}
 {$header}
