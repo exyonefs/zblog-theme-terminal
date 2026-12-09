@@ -2,12 +2,15 @@
 
 由 Halo 主题 [Terminal-EZ](https://github.com/Erzbir/halo-theme-terminal) 迁移而来的 Z-BlogPHP 主题：等宽字体、复古命令行视觉、浅色/深色/多配色、像素风格、文章目录与响应式布局。
 
+- **作者**：[exyone](https://blog.exyon.ee)
+- **项目地址**：[zblog-theme-terminal](https://github.com/exyonefs/zblog-theme-terminal)
+
 ![预览](screenshot.png)
 
 ## 环境要求
 
 - Z-BlogPHP 1.7.x
-- PHP 7.4 及以上（与 `theme.xml` 中的 `phpver` 声明一致）
+- PHP 7.4 及以上
 - `zb_users/cache` 可写（核心编译模板时需要）
 
 ## 安装
