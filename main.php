@@ -53,7 +53,7 @@ function terminal_admin_save()
     }
 
     foreach ($checkKeys as $key) {
-        $config->$key = isset($_POST[$key]) ? '1' : '0';
+        $config->$key = (isset($_POST[$key]) && (string) $_POST[$key] === '1') ? '1' : '0';
     }
 
     $zbp->SaveConfig('terminal');
@@ -137,16 +137,15 @@ function terminal_admin_options($options, $current)
 }
 
 /**
- * 输出复选框。
+ * 输出开关。
+ * Z-BlogPHP 后台的 .checkbox 由核心脚本替换为滑块，
+ * 状态保存在 value 属性（1/0）中，必须使用 text 类型。
  */
 function terminal_admin_checkbox($name, $current, $label)
 {
-    echo '<label for="terminal-' . htmlspecialchars($name, ENT_QUOTES) . '">';
-    echo '<input type="checkbox" class="checkbox" id="terminal-' . htmlspecialchars($name, ENT_QUOTES) . '" name="' . htmlspecialchars($name, ENT_QUOTES) . '" value="1"';
-    if ((string) $current === '1') {
-        echo ' checked="checked"';
-    }
-    echo ' /> ' . htmlspecialchars($label, ENT_QUOTES) . '</label>';
+    $value = (string) $current === '1' ? '1' : '0';
+    echo '<input type="text" class="checkbox" id="terminal-' . htmlspecialchars($name, ENT_QUOTES) . '" name="' . htmlspecialchars($name, ENT_QUOTES) . '" value="' . $value . '" />';
+    echo ' ' . htmlspecialchars($label, ENT_QUOTES);
 }
 
 function terminal_admin_text($name, $value, $placeholder, $width)
