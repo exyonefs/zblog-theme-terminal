@@ -2,20 +2,20 @@
 <theme version="php">
 <id>terminal</id>
 <name>Terminal-EZ</name>
-<url>https://github.com/Erzbir/halo-theme-terminal</url>
+<url>https://github.com/exyonefs/zblog-theme-terminal</url>
 <note>Terminal 风格的 Z-BlogPHP 主题</note>
 <description>由 Halo 主题 Terminal-EZ 迁移而来的 Z-BlogPHP 主题：等宽字体、复古命令行视觉、浅色/深色/多配色、像素风格、文章目录与响应式布局。</description>
 <path>main.php</path>
 <include>include.php</include>
 <level>1</level>
 <author>
-  <name>Erzbir</name>
-  <email></email>
-  <url>https://erzbir.com</url>
+  <name>exyone</name>
+  <email>exyone.dev@icloud.com</email>
+  <url>https://blog.exyon.ee</url>
 </author>
 <source>
-  <name>Terminal-EZ</name>
-  <email></email>
+  <name>Erzbir</name>
+  <email>i@erzbir.com</email>
   <url>https://github.com/Erzbir/halo-theme-terminal</url>
 </source>
 <adapted>162090</adapted>
@@ -23,7 +23,7 @@
 <pubdate>2026-12-09</pubdate>
 <modified>2026-12-09</modified>
 <price>0</price>
-<phpver>5.2</phpver>
+<phpver>7.4</phpver>
 <advanced>
   <dependency></dependency>
   <rewritefunctions></rewritefunctions>
