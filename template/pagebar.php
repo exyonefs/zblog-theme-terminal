@@ -49,9 +49,9 @@ if (isset($pagebar) && is_object($pagebar) && (int) $pagebar->PageAll > 1 && is_
 
     if ($pbNow > 1) {
         $pbRule->Rules['{%page%}'] = $pbNow - 1;
-        echo '<a class="page prev" href="' . htmlspecialchars((string) $pbRule->Make(), ENT_QUOTES) . '" aria-label="' . $pbPrev . '" rel="prev">&lt;</a>';
+        echo '<a class="page prev" href="' . htmlspecialchars((string) $pbRule->Make(), ENT_QUOTES) . '" aria-label="' . $pbPrev . '" rel="prev">&#8672;</a>';
     } else {
-        echo '<span class="page prev disabled" aria-disabled="true" aria-label="' . $pbPrev . '">&lt;</span>';
+        echo '<span class="page prev disabled" aria-disabled="true" aria-label="' . $pbPrev . '">&#8672;</span>';
     }
 
     foreach ($pbPages as $pbPage) {
@@ -80,9 +80,9 @@ if (isset($pagebar) && is_object($pagebar) && (int) $pagebar->PageAll > 1 && is_
 
     if ($pbNow < $pbAll) {
         $pbRule->Rules['{%page%}'] = $pbNow + 1;
-        echo '<a class="page next" href="' . htmlspecialchars((string) $pbRule->Make(), ENT_QUOTES) . '" aria-label="' . $pbNext . '" rel="next">&gt;</a>';
+        echo '<a class="page next" href="' . htmlspecialchars((string) $pbRule->Make(), ENT_QUOTES) . '" aria-label="' . $pbNext . '" rel="next">&#8674;</a>';
     } else {
-        echo '<span class="page next disabled" aria-disabled="true" aria-label="' . $pbNext . '">&gt;</span>';
+        echo '<span class="page next disabled" aria-disabled="true" aria-label="' . $pbNext . '">&#8674;</span>';
     }
 
     // 尾页

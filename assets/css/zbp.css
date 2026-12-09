@@ -138,8 +138,10 @@
   border-color: var(--color-theme-border-muted);
 }
 
-/* 首/尾跳转按钮：U+21E4 / U+21E5（箭头撞竖线），字重偏轻，略微放大以匹配数字按钮 */
-.terminal-pagebar .page.edge {
+/* 首/尾跳转与上一页/下一页按钮：U+21E4 / U+21E5（箭头撞竖线），字重偏轻，略微放大以匹配数字按钮 */
+.terminal-pagebar .page.edge,
+.terminal-pagebar .page.prev,
+.terminal-pagebar .page.next {
   font-size: calc(var(--size-theme-font) * 1.05);
 }
 
