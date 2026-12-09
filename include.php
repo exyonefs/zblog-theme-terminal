@@ -1,0 +1,335 @@
+<?php
+/**
+ * Terminal-EZ for Z-BlogPHP
+ * 主题注册、默认配置与模板变量注入。
+ */
+
+RegisterPlugin('terminal', 'ActivePlugin_terminal');
+
+if (!defined('TERMINAL_THEME_VERSION')) {
+    define('TERMINAL_THEME_VERSION', '1.0.0');
+}
+
+/**
+ * 主题默认配置。
+ * 所有值以字符串保存，与 Z-BlogPHP 配置存储方式保持一致。
+ */
+function terminal_default_config()
+{
+    return array(
+        'terminal_version' => TERMINAL_THEME_VERSION,
+        'logo' => '',
+        'default_appearance' => 'system',
+        'light_scheme' => 'day',
+        'dark_scheme' => 'night',
+        'font_family' => 'JetBrains Mono',
+        'font_size' => '',
+        'line_height' => '',
+        'media_max_width' => '',
+        'content_padding' => '',
+        'fullscreen_layout' => '0',
+        'max_width' => '',
+        'table_full_width' => '0',
+        'post_meta_divider' => '::',
+        'pjax_enable' => '0',
+        'prefer_ttl' => '24',
+        'pixel_style' => '0',
+        'notice_title' => 'Hello Terminal!',
+        'notice_content' => '一款 Terminal 风格的 Z-BlogPHP 主题。',
+        'show_sns' => '1',
+        'show_tags' => '1',
+        'show_pin' => '1',
+        'pin_pos' => 'left',
+        'post_show_tags' => '1',
+        'post_show_toc' => '1',
+        'toc_default_open' => 'auto',
+        'rss' => '0',
+        'social_links' => '',
+        'show_widgets' => '0',
+        'icp_text' => '',
+        'icp_link' => 'https://beian.miit.gov.cn/',
+        'filing_text' => '',
+        'filing_link' => 'https://www.beian.gov.cn/',
+        'custom_css' => ''
+    );
+}
+
+/**
+ * 首次启用时写入默认配置；后续只在缺失键时补齐。
+ */
+function InstallPlugin_terminal()
+{
+    global $zbp;
+
+    $config = $zbp->Config('terminal');
+    $defaults = terminal_default_config();
+    $changed = false;
+
+    foreach ($defaults as $key => $value) {
+        if ($key === 'terminal_version') {
+            continue;
+        }
+
+        if ($config->$key === null) {
+            $config->$key = $value;
+            $changed = true;
+        }
+    }
+
+    if ((string) $config->terminal_version !== TERMINAL_THEME_VERSION) {
+        $config->terminal_version = TERMINAL_THEME_VERSION;
+        $changed = true;
+    }
+
+    if ($changed) {
+        $zbp->SaveConfig('terminal');
+    }
+}
+
+function ActivePlugin_terminal()
+{
+    InstallPlugin_terminal();
+
+    $view = terminal_build_view();
+    $GLOBALS['terminal'] = $view;
+    $GLOBALS['socials'] = $view['social'];
+
+    Add_Filter_Plugin('Filter_Plugin_ViewSearch_Begin', 'terminal_ViewSearch_Begin');
+}
+
+/**
+ * 搜索页使用列表模式，保证 search.php 的 {$articles} 可用。
+ */
+function terminal_ViewSearch_Begin()
+{
+    global $zbp;
+    $zbp->option['ZC_SEARCH_TYPE'] = 'list';
+}
+
+/**
+ * 当前主题目录名。
+ */
+function terminal_theme_name()
+{
+    global $zbp;
+
+    if (isset($zbp->theme) && $zbp->theme !== '') {
+        return $zbp->theme;
+    }
+
+    if (isset($zbp->option['ZC_BLOG_THEME']) && $zbp->option['ZC_BLOG_THEME'] !== '') {
+        return $zbp->option['ZC_BLOG_THEME'];
+    }
+
+    return 'terminal';
+}
+
+/**
+ * 清理要写入 CSS 的数值，避免破坏样式表。
+ */
+function terminal_css_value($value)
+{
+    $value = (string) $value;
+    $value = preg_replace('/[^0-9a-zA-Z#%.,()\s\-\/\+\*]/', '', $value);
+
+    return trim($value);
+}
+
+/**
+ * 清理要写入 CSS 字符串的文本（允许中文与常见符号）。
+ */
+function terminal_css_text($value)
+{
+    $value = (string) $value;
+    $value = str_replace(array('"', "'", '\\', '{', '}', '<', '>', ';', "\r", "\n"), '', $value);
+
+    return trim($value);
+}
+
+/**
+ * 站点标题，作为 Logo 文字的兜底。
+ */
+function terminal_site_name()
+{
+    global $zbp;
+
+    if (isset($zbp->option['ZC_BLOG_TITLE']) && $zbp->option['ZC_BLOG_TITLE'] !== '') {
+        return $zbp->option['ZC_BLOG_TITLE'];
+    }
+
+    if (isset($zbp->name)) {
+        return $zbp->name;
+    }
+
+    return 'Terminal';
+}
+
+/**
+ * 社交链接解析：每行“名称|链接”，支持 http(s)、mailto、tel。
+ */
+function terminal_parse_social($text)
+{
+    $items = array();
+    $lines = preg_split('/\r\n|\r|\n/', (string) $text);
+
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+
+        $parts = explode('|', $line);
+        if (count($parts) < 2) {
+            continue;
+        }
+
+        $name = trim($parts[0]);
+        $url = trim($parts[1]);
+
+        if ($name === '' || $url === '') {
+            continue;
+        }
+
+        if (!preg_match('/^(https?:\/\/|mailto:|tel:)/i', $url)) {
+            continue;
+        }
+
+        $items[] = array(
+            'name' => htmlspecialchars($name, ENT_QUOTES),
+            'url' => htmlspecialchars($url, ENT_QUOTES),
+            'icon' => terminal_social_icon($name, $url)
+        );
+    }
+
+    return $items;
+}
+
+/**
+ * 内置线性图标（不依赖第三方图标库）。
+ */
+function terminal_social_icon($name, $url)
+{
+    $key = strtolower($name . ' ' . $url);
+
+    if (strpos($key, 'mailto:') !== false || strpos($key, '邮箱') !== false || strpos($key, 'mail') !== false) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>';
+    }
+
+    if (strpos($key, 'rss') !== false || strpos($key, 'feed') !== false || strpos($key, '订阅') !== false) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
+    }
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+}
+
+/**
+ * 组装模板可直接使用的变量。
+ */
+function terminal_build_view()
+{
+    global $zbp;
+
+    $config = $zbp->Config('terminal');
+    $data = array();
+
+    foreach (terminal_default_config() as $key => $default) {
+        $value = $config->$key;
+        $data[$key] = $value === null ? $default : $value;
+    }
+
+    $data['logo_text'] = $data['logo'] === '' ? terminal_site_name() : $data['logo'];
+    $data['logo_text'] = htmlspecialchars($data['logo_text'], ENT_QUOTES);
+
+    $data['notice_title'] = htmlspecialchars($data['notice_title'], ENT_QUOTES);
+    $data['icp_text'] = htmlspecialchars($data['icp_text'], ENT_QUOTES);
+    $data['filing_text'] = htmlspecialchars($data['filing_text'], ENT_QUOTES);
+    $data['icp_link'] = htmlspecialchars($data['icp_link'], ENT_QUOTES);
+    $data['filing_link'] = htmlspecialchars($data['filing_link'], ENT_QUOTES);
+    $data['max_width'] = htmlspecialchars($data['max_width'], ENT_QUOTES);
+
+    $data['layout_mode'] = $data['fullscreen_layout'] === '1' ? 'fullscreen' : 'normal';
+    $data['table_full_width'] = $data['table_full_width'] === '1' ? 'true' : 'false';
+    $data['show_sns'] = $data['show_sns'] === '1';
+    $data['show_tags'] = $data['show_tags'] === '1';
+    $data['show_pin'] = $data['show_pin'] === '1';
+    $data['post_show_tags'] = $data['post_show_tags'] === '1';
+    $data['post_show_toc'] = $data['post_show_toc'] === '1';
+    $data['show_widgets'] = $data['show_widgets'] === '1';
+    $data['pjax'] = $data['pjax_enable'] === '1';
+    $data['social'] = terminal_parse_social($data['social_links']);
+
+    $css = array();
+
+    if ($data['font_size'] !== '') {
+        $css[] = '--size-theme-font:' . terminal_css_value($data['font_size']);
+    }
+    if ($data['line_height'] !== '') {
+        $css[] = '--height-theme-line:' . terminal_css_value($data['line_height']);
+    }
+    if ($data['media_max_width'] !== '') {
+        $css[] = '--width-theme-media-max:' . terminal_css_value($data['media_max_width']);
+    }
+    if ($data['content_padding'] !== '') {
+        $padding = terminal_css_value($data['content_padding']);
+        $css[] = '--spacing-theme-container-padding:' . $padding;
+        $css[] = '--spacing-theme-container-padding-mobile:' . $padding;
+    }
+    if ($data['post_meta_divider'] !== '') {
+        $css[] = '--content-theme-post-meta-divider:"' . terminal_css_text($data['post_meta_divider']) . '"';
+    }
+
+    $fonts = array(
+        'system-ui' => 'system-ui',
+        'JetBrains Mono' => '"JetBrains Mono"',
+        'Hack' => '"Hack"',
+        'Fira Code' => '"Fira Code"'
+    );
+    if (isset($fonts[$data['font_family']])) {
+        $css[] = '--family-theme-font:' . $fonts[$data['font_family']];
+    }
+
+    $data['inline_css'] = $css ? ':root{' . implode(';', $css) . '}' : '';
+    $data['year'] = date('Y');
+
+    if ($data['toc_default_open'] === 'auto') {
+        $data['toc_open'] = $data['fullscreen_layout'] === '1' ? 'false' : 'true';
+    } else {
+        $data['toc_open'] = $data['toc_default_open'] === 'open' ? 'true' : 'false';
+    }
+
+    $themeUrl = $zbp->host . 'zb_users/theme/' . terminal_theme_name() . '/';
+    $data['theme_url'] = htmlspecialchars($themeUrl, ENT_QUOTES);
+
+    $data['js_config'] = json_encode(array(
+        'darkTheme' => $data['dark_scheme'],
+        'lightTheme' => $data['light_scheme'],
+        'defaultAppearance' => $data['default_appearance'],
+        'preferTTL' => (int) $data['prefer_ttl'],
+        'pixelStyle' => $data['pixel_style'] === '1',
+        'pixelCssHref' => $themeUrl . 'style/pixel.css',
+        'customCss' => $data['custom_css'],
+        'messages' => array(
+            'currentColorScheme' => '当前配色',
+            'currentAppearance' => '当前外观',
+            'appearanceLight' => '浅色',
+            'appearanceDark' => '深色',
+            'appearanceSystem' => '跟随系统',
+            'showToc' => '展开目录',
+            'hideToc' => '收起目录',
+            'networkError' => '网络异常，请稍后重试。'
+        )
+    ));
+
+    // 转义 < > &，避免自定义 CSS 中的标签提前结束内联脚本。
+    if ($data['js_config'] === false) {
+        $data['js_config'] = '{}';
+    } else {
+        $data['js_config'] = str_replace(
+            array('<', '>', '&'),
+            array('\u003C', '\u003E', '\u0026'),
+            $data['js_config']
+        );
+    }
+
+    return $data;
+}

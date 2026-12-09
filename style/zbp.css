@@ -1,0 +1,458 @@
+/*!
+ * Terminal-EZ for Z-BlogPHP
+ * Z-BlogPHP 原生标记适配层：分页、评论、导航、搜索弹层、小工具。
+ * 与 terminal.css 共用同一套 CSS 变量。
+ */
+
+/* ==========================================================================
+   1. 列表页通用
+   ========================================================================== */
+.post-list-title {
+  color: var(--color-theme-text);
+}
+
+.post-title .post-list-title {
+  color: inherit;
+}
+
+/* 列表页大标题（分类 / 标签 / 日期 / 搜索） */
+.post-header-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5ch;
+  flex-wrap: wrap;
+}
+
+.post-header-count {
+  color: var(--color-theme-text-muted);
+  font-size: calc(var(--size-theme-font) * 0.8);
+}
+
+.terminal-empty {
+  margin: calc(var(--size-theme-font) * 2) 0;
+  color: var(--color-theme-text-muted);
+}
+
+.terminal-empty::before {
+  content: "> ";
+  color: var(--color-theme-text-accent);
+}
+
+/* 置顶标记位置 */
+.post-title .pin.above {
+  display: block;
+  margin-bottom: calc(var(--size-theme-font) * 0.25);
+}
+
+/* 标签之间留出间距 */
+.post-tags .post-tag:not(:last-child) {
+  margin-right: 0.75ch;
+}
+
+/* ==========================================================================
+   2. 导航（Z-BlogPHP navbar 模块只输出 li）
+   ========================================================================== */
+.navigation-menu-inner > li {
+  list-style: none;
+}
+
+.navigation-menu-inner > li > a,
+.navigation-menu-inner > li > span {
+  display: inline-block;
+}
+
+.navigation-menu-inner a.on,
+.navigation-menu-inner a:hover {
+  color: var(--color-theme-text-accent);
+}
+
+.navigation-menu-inner ul {
+  list-style: none;
+  margin: calc(var(--size-theme-font) * 0.25) 0 0;
+  padding-left: 1.25em;
+}
+
+/* ==========================================================================
+   3. 分页（{template:pagebar} 输出，类名未知，做兼容处理）
+   ========================================================================== */
+.pagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--size-theme-font) * 0.5);
+  margin-top: calc(var(--size-theme-font) * 1.5);
+  font-size: calc(var(--size-theme-font) * 0.95);
+}
+
+.pagebar > a,
+.pagebar > span,
+.pagebar .page-numbers a,
+.pagebar .page-numbers span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--size-theme-font) * 2);
+  padding: calc(var(--size-theme-font) * 0.25) calc(var(--size-theme-font) * 0.5);
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+  color: var(--color-theme-text);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.pagebar > a:hover,
+.pagebar .page-numbers a:hover {
+  color: var(--color-theme-text-inverse);
+  background: var(--color-theme-accent);
+  border-color: var(--color-theme-accent);
+}
+
+.pagebar .now-page,
+.pagebar .current,
+.pagebar span.now-page,
+.pagebar .page-numbers .current {
+  color: var(--color-theme-text-inverse);
+  background: var(--color-theme-accent);
+  border-color: var(--color-theme-accent);
+}
+
+/* ==========================================================================
+   4. 评论
+   ========================================================================== */
+.comment {
+  margin-top: calc(var(--size-theme-font) * 2.5);
+}
+
+.comment-title,
+.comment-list-title {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin-bottom: calc(var(--size-theme-font) * 1.25);
+  color: var(--color-theme-text-accent);
+  font-size: calc(var(--size-theme-font) * 1.1);
+  font-weight: 400;
+}
+
+.comment-title::after,
+.comment-list-title::after {
+  content: "";
+  flex: 1;
+  border-bottom: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+}
+
+.msg {
+  list-style: none;
+  margin: calc(var(--size-theme-font) * 1.25) 0;
+  padding: 0;
+}
+
+.msg.msghead {
+  margin: calc(var(--size-theme-font) * 1.5) 0 calc(var(--size-theme-font) * 0.5);
+}
+
+.msg.msghead .tbname {
+  color: var(--color-theme-text-accent);
+  font-size: calc(var(--size-theme-font) * 1.1);
+}
+
+.msg .msgname {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--size-theme-font) * 0.5);
+  font-size: calc(var(--size-theme-font) * 0.95);
+  color: var(--color-theme-text-muted);
+}
+
+.msg .msgname .avatar {
+  width: calc(var(--size-theme-font) * 2);
+  height: calc(var(--size-theme-font) * 2);
+  padding: 0;
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-accent);
+  background: var(--color-theme-surface);
+  object-fit: cover;
+}
+
+.msg .msgname .commentname a {
+  color: var(--color-theme-text-accent);
+}
+
+.msg .msgname small {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1ch;
+  font-size: calc(var(--size-theme-font) * 0.82);
+  color: var(--color-theme-text-muted);
+}
+
+.msg .msgname .revertcomment a {
+  color: var(--color-theme-text-muted);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.25em;
+}
+
+.msg .msgname .revertcomment a:hover {
+  color: var(--color-theme-text-accent);
+}
+
+.msg .msgarticle {
+  margin-left: calc(var(--size-theme-font) * 2.5);
+  padding-left: calc(var(--size-theme-font) * 0.75);
+  border-left: calc(var(--size-theme-font) * 0.0625) var(--style-theme-border) var(--color-theme-border-muted);
+  overflow-wrap: anywhere;
+}
+
+.msg .msgarticle p {
+  margin: calc(var(--size-theme-font) * 0.5) 0;
+}
+
+.msg .msgarticle p:first-child {
+  margin-top: 0;
+}
+
+.msg .msgarticle p:last-child {
+  margin-bottom: 0;
+}
+
+.msg .msgarticle > .msg {
+  margin-left: calc(var(--size-theme-font) * -1.25);
+}
+
+@media (max-width: 684px) {
+  .msg .msgarticle {
+    margin-left: calc(var(--size-theme-font) * 1.25);
+  }
+}
+
+/* 评论发布框 */
+#divCommentPost {
+  margin-top: calc(var(--size-theme-font) * 2);
+  padding: calc(var(--size-theme-font) * 1.25);
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+}
+
+#divCommentPost .posttop {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin: 0 0 calc(var(--size-theme-font) * 1) 0;
+  color: var(--color-theme-text-accent);
+}
+
+#divCommentPost .posttop a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#divCommentPost form p {
+  margin: calc(var(--size-theme-font) * 0.5) 0;
+}
+
+#divCommentPost label {
+  color: var(--color-theme-text-muted);
+  font-size: calc(var(--size-theme-font) * 0.85);
+}
+
+#divCommentPost input.text,
+#divCommentPost textarea.text {
+  width: 100%;
+  max-width: 100%;
+}
+
+#divCommentPost textarea.text {
+  min-height: calc(var(--size-theme-font) * 7);
+  resize: vertical;
+}
+
+#divCommentPost input.button {
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-accent);
+  background: var(--color-theme-accent);
+  color: var(--color-theme-text-inverse);
+  padding: calc(var(--size-theme-font) * 0.35) calc(var(--size-theme-font) * 1.25);
+  cursor: pointer;
+}
+
+#divCommentPost .postbottom {
+  margin-top: calc(var(--size-theme-font) * 0.75);
+  color: var(--color-theme-text-muted);
+  font-size: calc(var(--size-theme-font) * 0.82);
+}
+
+#divCommentPost #cancel-reply {
+  font-size: calc(var(--size-theme-font) * 0.8);
+}
+
+/* ==========================================================================
+   5. 搜索弹层
+   ========================================================================== */
+.terminal-search {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 15vh calc(var(--size-theme-font) * 1.25) calc(var(--size-theme-font) * 1.25);
+}
+
+.terminal-search[hidden] {
+  display: none;
+}
+
+.terminal-search .search-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-theme-overlay);
+}
+
+.terminal-search .search-dialog {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--size-theme-font) * 40);
+  margin: 0;
+  padding: calc(var(--size-theme-font) * 1.25);
+  background: var(--color-theme-background);
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-accent);
+}
+
+.terminal-search .search-label {
+  display: block;
+  margin-bottom: calc(var(--size-theme-font) * 0.5);
+  color: var(--color-theme-text-muted);
+  font-size: calc(var(--size-theme-font) * 0.8);
+  letter-spacing: 0.1em;
+}
+
+.terminal-search .search-field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--size-theme-font) * 0.5);
+  border-bottom: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-accent);
+}
+
+.terminal-search .search-prompt {
+  color: var(--color-theme-text-accent);
+  font-weight: bold;
+}
+
+.terminal-search input[type="text"] {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: calc(var(--size-theme-font) * 0.5) 0;
+  font-size: calc(var(--size-theme-font) * 1.1);
+}
+
+.terminal-search input[type="text"]:focus-visible {
+  outline: none;
+}
+
+.terminal-search .search-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--size-theme-font) * 0.5);
+  margin-top: calc(var(--size-theme-font) * 1);
+}
+
+.terminal-search .search-actions button {
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+  padding: calc(var(--size-theme-font) * 0.25) calc(var(--size-theme-font) * 0.75);
+  font-size: calc(var(--size-theme-font) * 0.8);
+}
+
+.terminal-search .search-actions button[type="submit"] {
+  background: var(--color-theme-accent);
+  color: var(--color-theme-text-inverse);
+  border-color: var(--color-theme-accent);
+}
+
+body.terminal-search-open {
+  overflow: hidden;
+}
+
+/* 搜索页顶部的搜索框 */
+.terminal-search-form {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--size-theme-font) * 0.5);
+  margin: calc(var(--size-theme-font) * 1.5) 0;
+}
+
+.terminal-search-form input[type="text"] {
+  flex: 1;
+}
+
+.terminal-search-form button {
+  flex: 0 0 auto;
+}
+
+.search-keyword {
+  color: var(--color-theme-text-accent);
+}
+
+/* ==========================================================================
+   6. 小工具（可选，默认关闭）
+   ========================================================================== */
+.zbp-widgets {
+  margin: calc(var(--size-theme-font) * 1.5) auto 0;
+  max-width: calc(var(--size-theme-font) * 60);
+  padding: calc(var(--size-theme-font) * 0.75) calc(var(--size-theme-font) * 1.25);
+  border: var(--width-theme-border) var(--style-theme-border) var(--color-theme-border-muted);
+  font-size: calc(var(--size-theme-font) * 0.9);
+}
+
+.zbp-widgets > summary {
+  cursor: pointer;
+  color: var(--color-theme-text-muted);
+  letter-spacing: 0.1em;
+  user-select: none;
+}
+
+.zbp-widgets > summary:hover {
+  color: var(--color-theme-text-accent);
+}
+
+.zbp-widgets-body {
+  margin-top: calc(var(--size-theme-font) * 1);
+}
+
+.zbp-widgets-body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zbp-widgets-body ul li {
+  margin: calc(var(--size-theme-font) * 0.25) 0;
+}
+
+.zbp-widgets-body ul ul {
+  padding-left: 1.25em;
+}
+
+.zbp-widgets-body h3,
+.zbp-widgets-body h4 {
+  margin: calc(var(--size-theme-font) * 0.75) 0 calc(var(--size-theme-font) * 0.25);
+  font-size: calc(var(--size-theme-font) * 0.9);
+  color: var(--color-theme-text-accent);
+}
+
+.zbp-widgets-body #divSidebar > div,
+.zbp-widgets-body #divSidebar > ul,
+.zbp-widgets-body #divSidebar > section {
+  margin-bottom: calc(var(--size-theme-font) * 1);
+}
+
+/* ==========================================================================
+   7. 打印
+   ========================================================================== */
+@media print {
+  .pagebar,
+  .terminal-search,
+  .zbp-widgets {
+    display: none;
+  }
+}
