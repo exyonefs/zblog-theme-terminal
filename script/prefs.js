@@ -131,7 +131,8 @@
   }
 
   function syncPixelStyle() {
-    root.dataset.pixelStyle = getStoredPreference(KEYS.pixelStyle) || String(!!config.pixelStyle);
+    var enabled = config.pixelStyle === true || config.pixelStyle === "true" || config.pixelStyle === "1";
+    root.dataset.pixelStyle = getStoredPreference(KEYS.pixelStyle) || String(enabled);
   }
 
   function syncPixelFont() {

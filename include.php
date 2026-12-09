@@ -366,7 +366,7 @@ function terminal_build_view()
         'lightTheme' => $data['light_scheme'],
         'defaultAppearance' => $data['default_appearance'],
         'preferTTL' => (int) $data['prefer_ttl'],
-        'pixelStyle' => $data['pixel_style'] === '1',
+        'pixelStyle' => (string) $data['pixel_style'] === '1',
         'pixelCssHref' => $themeUrl . 'style/pixel.css',
         'customCss' => $data['custom_css'],
         'messages' => array(
