@@ -13,8 +13,8 @@ if (isset($pagebar) && is_object($pagebar) && (int) $pagebar->PageAll > 1 && is_
     $pbFirst = isset($pbText['first_page']) ? $pbText['first_page'] : 'FIRST';
     $pbLast = isset($pbText['last_page']) ? $pbText['last_page'] : 'LAST';
 
-    // 数字按钮总数固定为 6 个：最后一页单独占一个位置，其余为连续窗口。
-    $pbSlots = 6;
+    // 数字按钮总数固定为 4 个：最后一页单独占一个位置，其余为连续窗口。
+    $pbSlots = 4;
     $pbPages = array();
     $pbEllipsis = false;
 
