@@ -758,6 +758,45 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * 评论时间：显示为相对时间
+   * ------------------------------------------------------------------ */
+  function updateRelativeTimes() {
+    var nodes = $$("time[data-relative]");
+    if (!nodes.length) {
+      return;
+    }
+    var lang = document.documentElement.lang || navigator.language || "en";
+    var formatter;
+    try {
+      formatter = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+    } catch (error) {
+      return;
+    }
+    var units = [
+      ["year", 31536000],
+      ["month", 2592000],
+      ["day", 86400],
+      ["hour", 3600],
+      ["minute", 60],
+      ["second", 1]
+    ];
+    nodes.forEach(function (node) {
+      var timestamp = Date.parse(node.getAttribute("datetime") || "");
+      if (isNaN(timestamp)) {
+        return;
+      }
+      var seconds = Math.round((timestamp - Date.now()) / 1000);
+      var absolute = Math.abs(seconds);
+      for (var i = 0; i < units.length; i++) {
+        if (absolute >= units[i][1] || i === units.length - 1) {
+          node.textContent = formatter.format(Math.round(seconds / units[i][1]), units[i][0]);
+          break;
+        }
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
    * 初始化
    * ------------------------------------------------------------------ */
   function init() {
@@ -773,6 +812,7 @@
     buildToc();
     runTypedText();
     markCurrentNav();
+    updateRelativeTimes();
     if (window.TerminalTheme) {
       window.TerminalTheme.applyCustomCss();
     }
