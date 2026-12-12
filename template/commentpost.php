@@ -16,7 +16,7 @@
 
     {if $user.ID == 0}
     <div class="comment-fields">
-      <input type="text" name="inpName" id="inpName" class="text" value="{$user.StaticName}" tabindex="1" placeholder="{$GLOBALS['terminal']['i18n']['nickname']}(*)" autocomplete="nickname" />
+      <input type="text" name="inpName" id="inpName" class="text" value="" tabindex="1" placeholder="{$GLOBALS['terminal']['i18n']['nickname']}(*)" autocomplete="nickname" />
       <input type="text" name="inpEmail" id="inpEmail" class="text" value="{$user.Email}" tabindex="2" placeholder="{$GLOBALS['terminal']['i18n']['email']}" autocomplete="email" />
       <input type="text" name="inpHomePage" id="inpHomePage" class="text" value="{$user.HomePage}" tabindex="3" placeholder="{$GLOBALS['terminal']['i18n']['website']}" autocomplete="url" />
     </div>
