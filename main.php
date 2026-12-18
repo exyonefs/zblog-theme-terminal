@@ -192,7 +192,7 @@ function terminal_admin_text($name, $value, $placeholder, $width)
   <div class="SubMenu">
     <a href="main.php" title="主题设置"><span class="m-left m-now">主题设置</span></a>
     <a href="../../../zb_system/admin/index.php?act=ThemeMng" title="主题管理"><span class="m-left">主题管理</span></a>
-    <a href="https://github.com/exyonefs/zblog-theme-terminal" target="_blank" rel="noopener noreferrer" title="主题源码"><span class="m-left">本主题源码</span></a>
+    <a href="https://github.com/exyonefs/zblog-theme-terminal" target="_blank" rel="noopener noreferrer" title="主题源码"><span class="m-left">主题源码</span></a>
     <a href="https://github.com/Erzbir/halo-theme-terminal" target="_blank" rel="noopener noreferrer" title="原主题"><span class="m-left">原主题</span></a>
   </div>
   <div id="divMain2">
