@@ -192,6 +192,7 @@ function terminal_admin_text($name, $value, $placeholder, $width)
   <div class="SubMenu">
     <a href="main.php" title="主题设置"><span class="m-left m-now">主题设置</span></a>
     <a href="../../../zb_system/admin/index.php?act=ThemeMng" title="主题管理"><span class="m-left">主题管理</span></a>
+    <a href="https://github.com/exyonefs/zblog-theme-terminal" target="_blank" rel="noopener noreferrer" title="主题源码"><span class="m-left">本主题源码</span></a>
     <a href="https://github.com/Erzbir/halo-theme-terminal" target="_blank" rel="noopener noreferrer" title="原主题"><span class="m-left">原主题</span></a>
   </div>
   <div id="divMain2">
@@ -416,23 +417,11 @@ function terminal_admin_text($name, $value, $placeholder, $width)
     <table width="100%" class="tableBorder" style="margin-top:20px;">
       <tr>
         <th width="12%">说明</th>
-        <th>迁移自 Halo 主题 Terminal-EZ 的对应关系</th>
+        <th>本主题由 Halo 主题 Terminal-EZ 迁移而来</th>
       </tr>
       <tr>
-        <td>页面</td>
-        <td>首页 / 列表、文章、独立页面、搜索、404、评论、分页、导航均已提供模板；分类、标签、日期归档复用列表模板。</td>
-      </tr>
-      <tr>
-        <td>配图</td>
-        <td>自动抓取文章正文中的第一张图片作为列表配图，无需填写额外字段；正文没有图片时不显示配图。</td>
-      </tr>
-      <tr>
-        <td>未迁移</td>
-        <td>Halo 的独立归档页（按年份折叠）、分类/标签汇总页、友链、朋友圈、作品集依赖 Halo 专有路由或插件，Z-BlogPHP 下请使用独立页面、链接管理或对应插件实现。</td>
-      </tr>
-      <tr>
-        <td>外观</td>
-        <td>浅色 / 深色 / 跟随系统、12 套配色、像素字体与像素图标均由浏览器本地保存，不写入数据库。</td>
+        <td>README</td>
+        <td>安装、功能与配置说明详见 <a href="https://github.com/exyonefs/zblog-theme-terminal#readme" target="_blank" rel="noopener noreferrer">项目 README</a>。</td>
       </tr>
     </table>
   </div>
